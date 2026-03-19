@@ -1,3 +1,6 @@
+@import url("https://fonts.googleapis.com/css?family=Work+Sans:900,500,600,700,800");
+
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -6,8 +9,6 @@
     all: unset;
   }
 }
-
-@import url("https://fonts.googleapis.com/css?family=Work+Sans:900,var(--text-lg-medium-font-weight)");
 
 :root {
   --agility-purple60: rgba(147, 51, 234, 1);
@@ -147,9 +148,6 @@
   --text-xl-bold-font-weight: 700;
   --text-xl-bold-letter-spacing: -0.1px;
   --text-xl-bold-line-height: normal;
-}
-
-:root {
   --animate-spin: spin 1s linear infinite;
 }
 
@@ -255,10 +253,6 @@
     transform: translateY(calc(-100% - var(--gap)));
   }
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 @layer base {
   :root {
