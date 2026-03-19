@@ -1,0 +1,340 @@
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .all-\[unset\] {
+    all: unset;
+  }
+}
+
+@import url("https://fonts.googleapis.com/css?family=Work+Sans:900,var(--text-lg-medium-font-weight)");
+
+:root {
+  --agility-purple60: rgba(147, 51, 234, 1);
+  --carbon-darkest: rgba(36, 38, 43, 1);
+  --carbon-neutral300: rgba(214, 217, 221, 1);
+  --display-lg-extrabold-font-family: "Work Sans", Helvetica;
+  --display-lg-extrabold-font-size: 180px;
+  --display-lg-extrabold-font-style: normal;
+  --display-lg-extrabold-font-weight: 800;
+  --display-lg-extrabold-letter-spacing: -5.4px;
+  --display-lg-extrabold-line-height: 100%;
+  --endurance-red10: rgba(254, 226, 226, 1);
+  --endurance-red50: rgba(239, 68, 68, 1);
+  --focus-ring-orange: 0px 0px 0px 4px rgba(249, 115, 22, 0.25);
+  --focus-ring-red: 0px 0px 0px 4px rgba(239, 68, 68, 0.25);
+  --graysblack: rgba(0, 0, 0, 1);
+  --grayswhite: rgba(255, 255, 255, 1);
+  --heading-md-bold-font-family: "Work Sans", Helvetica;
+  --heading-md-bold-font-size: 36px;
+  --heading-md-bold-font-style: normal;
+  --heading-md-bold-font-weight: 700;
+  --heading-md-bold-letter-spacing: -0.4320000171661377px;
+  --heading-md-bold-line-height: 44px;
+  --heading-sm-bold-font-family: "Work Sans", Helvetica;
+  --heading-sm-bold-font-size: 30px;
+  --heading-sm-bold-font-style: normal;
+  --heading-sm-bold-font-weight: 700;
+  --heading-sm-bold-letter-spacing: -0.3px;
+  --heading-sm-bold-line-height: 38px;
+  --heading-sm-medium-font-family: "Work Sans", Helvetica;
+  --heading-sm-medium-font-size: 30px;
+  --heading-sm-medium-font-style: normal;
+  --heading-sm-medium-font-weight: 500;
+  --heading-sm-medium-letter-spacing: -0.3px;
+  --heading-sm-medium-line-height: 38px;
+  --light-text: rgba(0, 0, 0, 1);
+  --lightprimary-key-background: rgba(255, 255, 255, 1);
+  --lightsecondary-key-background: rgba(173, 179, 188, 1);
+  --paragraph-md-font-family: "Work Sans", Helvetica;
+  --paragraph-md-font-size: 16px;
+  --paragraph-md-font-style: normal;
+  --paragraph-md-font-weight: 400;
+  --paragraph-md-letter-spacing: -0.048000001907348634px;
+  --paragraph-md-line-height: 160%;
+  --paragraph-sm-font-family: "Work Sans", Helvetica;
+  --paragraph-sm-font-size: 14px;
+  --paragraph-sm-font-style: normal;
+  --paragraph-sm-font-weight: 400;
+  --paragraph-sm-letter-spacing: -0.028000000417232516px;
+  --paragraph-sm-line-height: 160%;
+  --pulse-orange10: rgba(255, 237, 213, 1);
+  --pulse-orange50: rgba(249, 115, 22, 1);
+  --sandow-gray10: rgba(243, 243, 244, 1);
+  --sandow-gray100: rgba(17, 18, 20, 1);
+  --sandow-gray20: rgba(215, 216, 217, 1);
+  --sandow-gray30: rgba(186, 187, 190, 1);
+  --sandow-gray40: rgba(158, 160, 165, 1);
+  --sandow-gray60: rgba(103, 108, 117, 1);
+  --sandow-gray80: rgba(57, 60, 67, 1);
+  --sandow-graywhite: rgba(255, 255, 255, 1);
+  --shadow: 0px 4px 20px 0px rgba(32, 32, 32, 0.06);
+  --shadow-lg: 0px 16px 32px 0px rgba(17, 18, 20, 0.05);
+  --small-text-font-family: "SF Pro", Helvetica;
+  --small-text-font-size: 16px;
+  --small-text-font-style: normal;
+  --small-text-font-weight: 400;
+  --small-text-letter-spacing: 0px;
+  --small-text-line-height: 21px;
+  --spinach-green10: rgba(236, 252, 203, 1);
+  --spinach-green50: rgba(132, 204, 22, 1);
+  --systemorange-light: rgba(255, 149, 0, 1);
+  --tabata-blue10: rgba(219, 234, 254, 1);
+  --tabata-blue60: rgba(37, 99, 235, 1);
+  --text-2xl-bold-font-family: "Work Sans", Helvetica;
+  --text-2xl-bold-font-size: 24px;
+  --text-2xl-bold-font-style: normal;
+  --text-2xl-bold-font-weight: 700;
+  --text-2xl-bold-letter-spacing: -0.19200000286102298px;
+  --text-2xl-bold-line-height: normal;
+  --text-lg-medium-font-family: "Work Sans", Helvetica;
+  --text-lg-medium-font-size: 18px;
+  --text-lg-medium-font-style: normal;
+  --text-lg-medium-font-weight: 500;
+  --text-lg-medium-letter-spacing: -0.07200000107288361px;
+  --text-lg-medium-line-height: normal;
+  --text-lg-semibold-font-family: "Work Sans", Helvetica;
+  --text-lg-semibold-font-size: 18px;
+  --text-lg-semibold-font-style: normal;
+  --text-lg-semibold-font-weight: 600;
+  --text-lg-semibold-letter-spacing: -0.07200000107288361px;
+  --text-lg-semibold-line-height: normal;
+  --text-md-medium-font-family: "Work Sans", Helvetica;
+  --text-md-medium-font-size: 16px;
+  --text-md-medium-font-style: normal;
+  --text-md-medium-font-weight: 500;
+  --text-md-medium-letter-spacing: -0.048000001907348634px;
+  --text-md-medium-line-height: normal;
+  --text-md-semibold-font-family: "Work Sans", Helvetica;
+  --text-md-semibold-font-size: 16px;
+  --text-md-semibold-font-style: normal;
+  --text-md-semibold-font-weight: 600;
+  --text-md-semibold-letter-spacing: -0.048000001907348634px;
+  --text-md-semibold-line-height: normal;
+  --text-regular-lowercase-font-family: "SF Pro Text", Helvetica;
+  --text-regular-lowercase-font-size: 25px;
+  --text-regular-lowercase-font-style: normal;
+  --text-regular-lowercase-font-weight: 400;
+  --text-regular-lowercase-letter-spacing: 0px;
+  --text-regular-lowercase-line-height: normal;
+  --text-sm-bold-font-family: "Work Sans", Helvetica;
+  --text-sm-bold-font-size: 14px;
+  --text-sm-bold-font-style: normal;
+  --text-sm-bold-font-weight: 700;
+  --text-sm-bold-letter-spacing: -0.028000000417232516px;
+  --text-sm-bold-line-height: normal;
+  --text-sm-medium-font-family: "Work Sans", Helvetica;
+  --text-sm-medium-font-size: 14px;
+  --text-sm-medium-font-style: normal;
+  --text-sm-medium-font-weight: 500;
+  --text-sm-medium-letter-spacing: -0.028000000417232516px;
+  --text-sm-medium-line-height: normal;
+  --text-sm-semibold-font-family: "Work Sans", Helvetica;
+  --text-sm-semibold-font-size: 14px;
+  --text-sm-semibold-font-style: normal;
+  --text-sm-semibold-font-weight: 600;
+  --text-sm-semibold-letter-spacing: -0.028000000417232516px;
+  --text-sm-semibold-line-height: normal;
+  --text-small-font-family: "SF Pro", Helvetica;
+  --text-small-font-size: 16px;
+  --text-small-font-style: normal;
+  --text-small-font-weight: 400;
+  --text-small-letter-spacing: -0.4000000059604645px;
+  --text-small-line-height: 21px;
+  --text-xl-bold-font-family: "Work Sans", Helvetica;
+  --text-xl-bold-font-size: 20px;
+  --text-xl-bold-font-style: normal;
+  --text-xl-bold-font-weight: 700;
+  --text-xl-bold-letter-spacing: -0.1px;
+  --text-xl-bold-line-height: normal;
+}
+
+:root {
+  --animate-spin: spin 1s linear infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-fade-up {
+  animation: fade-up 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-marquee {
+  animation: marquee var(--duration) infinite linear;
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration) linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 8s infinite;
+}
+
+.animate-spin {
+  animation: var(--animate-spin);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes image-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.74, 0.25, 0.76, 1);
+  }
+
+  10% {
+    opacity: 0.7;
+    animation-timing-function: cubic-bezier(0.12, 0.01, 0.08, 0.99);
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  90%,
+  to {
+    background-position: calc(-100% - var(--shimmer-width)) 0;
+  }
+
+  30%,
+  60% {
+    background-position: calc(100% + var(--shimmer-width)) 0;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@keyframes marquee-vertical {
+  0% {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+
+    --card: transparent;
+    --card-foreground: 222.2 47.4% 11.2%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 215 20.2% 65.1%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
+
+    --muted: 223 47% 11%;
+    --muted-foreground: 215.4 16.3% 56.9%;
+
+    --accent: 216 34% 17%;
+    --accent-foreground: 210 40% 98%;
+
+    --popover: 224 71% 4%;
+    --popover-foreground: 215 20.2% 65.1%;
+
+    --border: 216 34% 17%;
+    --input: 216 34% 17%;
+
+    --card: transparent;
+    --card-foreground: 213 31% 91%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 1.2%;
+
+    --secondary: 222.2 47.4% 11.2%;
+    --secondary-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 216 34% 17%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
