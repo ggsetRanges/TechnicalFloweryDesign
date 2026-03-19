@@ -1,12 +1,22 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export interface HealthProfile {
+  bodyType: string;
+  medicalConditions: string[];
+  onMedication: boolean;
+  medicationNotes: string;
+  activityLevel: string;
+  dietType: string;
+}
+
 export interface UserProfile {
   name: string;
   goal: string;
   experienceLevel: string;
   weeklyTarget: number;
   dailyWaterTarget: number;
+  healthProfile: HealthProfile;
   notificationPreferences: {
     milestones: boolean;
     hydration: boolean;
@@ -18,6 +28,28 @@ export interface UserProfile {
   createdAt: string;
   onboardingCompleted: boolean;
   disclaimerAccepted: boolean;
+}
+
+export const DEFAULT_HEALTH_PROFILE: HealthProfile = {
+  bodyType: "",
+  medicalConditions: [],
+  onMedication: false,
+  medicationNotes: "",
+  activityLevel: "",
+  dietType: "",
+};
+
+export function normalizeHealthProfile(hp: any): HealthProfile {
+  const defaults = DEFAULT_HEALTH_PROFILE;
+  if (!hp || typeof hp !== "object") return { ...defaults };
+  return {
+    bodyType: typeof hp.bodyType === "string" ? hp.bodyType : defaults.bodyType,
+    medicalConditions: Array.isArray(hp.medicalConditions) ? hp.medicalConditions : defaults.medicalConditions,
+    onMedication: typeof hp.onMedication === "boolean" ? hp.onMedication : defaults.onMedication,
+    medicationNotes: typeof hp.medicationNotes === "string" ? hp.medicationNotes : defaults.medicationNotes,
+    activityLevel: typeof hp.activityLevel === "string" ? hp.activityLevel : defaults.activityLevel,
+    dietType: typeof hp.dietType === "string" ? hp.dietType : defaults.dietType,
+  };
 }
 
 export interface FastingPlan {
@@ -228,6 +260,7 @@ export const useFastingStore = create<FastingStore>()(
         experienceLevel: "",
         weeklyTarget: 4,
         dailyWaterTarget: 8,
+        healthProfile: { ...DEFAULT_HEALTH_PROFILE },
         notificationPreferences: {
           milestones: true,
           hydration: true,
@@ -405,6 +438,7 @@ export const useFastingStore = create<FastingStore>()(
             experienceLevel: "",
             weeklyTarget: 4,
             dailyWaterTarget: 8,
+            healthProfile: { ...DEFAULT_HEALTH_PROFILE },
             notificationPreferences: {
               milestones: true,
               hydration: true,
@@ -431,10 +465,10 @@ export const useFastingStore = create<FastingStore>()(
     }),
     {
       name: "autophagy-fasting-store",
-      version: 1,
+      version: 2,
       migrate: (persistedState: any, version: number) => {
         const state = persistedState as any;
-        if (version === 0) {
+        if (version < 1) {
           if (state.profile) {
             state.profile.disclaimerAccepted = state.profile.disclaimerAccepted ?? false;
           }
@@ -448,6 +482,11 @@ export const useFastingStore = create<FastingStore>()(
               electrolyteIntake: f.electrolyteIntake ?? 0,
               coffeeIntake: f.coffeeIntake ?? 0,
             }));
+          }
+        }
+        if (version < 2) {
+          if (state.profile) {
+            state.profile.healthProfile = normalizeHealthProfile(state.profile.healthProfile);
           }
         }
         return state;

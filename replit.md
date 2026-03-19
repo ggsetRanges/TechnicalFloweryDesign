@@ -21,7 +21,7 @@ A mobile-first wellness/fasting tracker web application that helps users monitor
 ## App Structure
 
 ### Screens (client/src/pages/)
-- **Onboarding.tsx** — Safety disclaimer gate + 4-step first-launch flow (Welcome, Goal, Experience, Notifications)
+- **Onboarding.tsx** — Safety disclaimer gate + 5-step first-launch flow (Welcome, Goal, Health Profile, Experience, Notifications)
 - **Home.tsx** — Fasting dashboard with circular timer, phase tracking, quick actions
 - **Plans.tsx** — 4 fasting plans + custom plan builder
 - **Insights.tsx** — Statistics, streaks, weekly chart, fasting history
@@ -29,7 +29,7 @@ A mobile-first wellness/fasting tracker web application that helps users monitor
 - **Profile.tsx** — User settings, goals, notifications, data export/clear
 
 ### State (client/src/store/)
-- **fastingStore.ts** — Zustand store with all app state (profile, active fast, completed fasts, plans, checklist). Uses persist middleware v1 with migration for backward compatibility.
+- **fastingStore.ts** — Zustand store with all app state (profile incl. health profile, active fast, completed fasts, plans, checklist). Uses persist middleware v2 with migration for backward compatibility.
 
 ### Components (client/src/components/fasting/)
 - **CircularTimer.tsx** — SVG-based circular progress ring
@@ -54,6 +54,8 @@ A mobile-first wellness/fasting tracker web application that helps users monitor
 - Fasting history with detailed stats
 - 20+ educational articles about autophagy and fasting
 - Data export (JSON)
+- Health profile collection (body type, medical conditions, medications, activity level, diet)
+- High-risk condition warnings (diabetes, kidney disease, eating disorders)
 - Medical safety disclaimers throughout
 
 ## Development

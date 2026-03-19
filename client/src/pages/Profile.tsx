@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFastingStore } from "@/store/fastingStore";
+import { useFastingStore, type HealthProfile, DEFAULT_HEALTH_PROFILE, normalizeHealthProfile } from "@/store/fastingStore";
 import {
   User,
   Target,
@@ -10,6 +10,8 @@ import {
   Shield,
   ChevronRight,
   X,
+  HeartPulse,
+  AlertTriangle,
 } from "lucide-react";
 
 const goalLabels: Record<string, string> = {
@@ -27,12 +29,87 @@ const levelLabels: Record<string, string> = {
   advanced: "Advanced",
 };
 
+const bodyTypeLabels: Record<string, string> = {
+  underweight: "Underweight",
+  slim: "Slim",
+  average: "Average",
+  overweight: "Overweight",
+  obese: "Obese",
+};
+
+const conditionLabels: Record<string, string> = {
+  diabetes: "Diabetes",
+  "heart-disease": "Heart Disease",
+  "kidney-disease": "Kidney Disease / Dialysis",
+  "high-blood-pressure": "High Blood Pressure",
+  "eating-disorder": "Eating Disorder History",
+  thyroid: "Thyroid Condition",
+  none: "None",
+};
+
+const activityLabels: Record<string, string> = {
+  sedentary: "Sedentary",
+  "lightly-active": "Lightly Active",
+  "moderately-active": "Moderately Active",
+  "very-active": "Very Active",
+};
+
+const dietLabels: Record<string, string> = {
+  standard: "Standard / Mixed",
+  keto: "Keto / Low-Carb",
+  vegetarian: "Vegetarian / Vegan",
+  mediterranean: "Mediterranean",
+  other: "Other",
+};
+
+const HIGH_RISK_CONDITIONS = ["diabetes", "heart-disease", "kidney-disease", "eating-disorder"];
+
+const bodyTypes = [
+  { id: "underweight", label: "Underweight" },
+  { id: "slim", label: "Slim" },
+  { id: "average", label: "Average" },
+  { id: "overweight", label: "Overweight" },
+  { id: "obese", label: "Obese" },
+];
+
+const medicalConditionsList = [
+  { id: "diabetes", label: "Diabetes (Type 1 or 2)", risk: true },
+  { id: "heart-disease", label: "Heart Disease", risk: true },
+  { id: "kidney-disease", label: "Kidney Disease / Dialysis", risk: true },
+  { id: "high-blood-pressure", label: "High Blood Pressure", risk: false },
+  { id: "eating-disorder", label: "Eating Disorder (current or history)", risk: true },
+  { id: "thyroid", label: "Thyroid Condition", risk: false },
+  { id: "none", label: "None of the above", risk: false },
+];
+
+const activityLevels = [
+  { id: "sedentary", label: "Sedentary" },
+  { id: "lightly-active", label: "Lightly Active" },
+  { id: "moderately-active", label: "Moderately Active" },
+  { id: "very-active", label: "Very Active" },
+];
+
+const dietTypes = [
+  { id: "standard", label: "Standard / Mixed" },
+  { id: "keto", label: "Keto / Low-Carb" },
+  { id: "vegetarian", label: "Vegetarian / Vegan" },
+  { id: "mediterranean", label: "Mediterranean" },
+  { id: "other", label: "Other" },
+];
+
 export default function Profile() {
   const { profile, setProfile, completedFasts, clearAllData } = useFastingStore();
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(profile.name);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showHealthEditor, setShowHealthEditor] = useState(false);
+  const [editHealth, setEditHealth] = useState<HealthProfile>(
+    normalizeHealthProfile(profile.healthProfile)
+  );
+
+  const hp = normalizeHealthProfile(profile.healthProfile);
+  const hasHighRisk = hp.medicalConditions.some((c) => HIGH_RISK_CONDITIONS.includes(c));
 
   const handleSaveName = () => {
     setProfile({ name: nameInput });
@@ -57,6 +134,29 @@ export default function Profile() {
   const handleClearAll = () => {
     clearAllData();
     setShowClearConfirm(false);
+  };
+
+  const openHealthEditor = () => {
+    setEditHealth(normalizeHealthProfile(profile.healthProfile));
+    setShowHealthEditor(true);
+  };
+
+  const toggleEditCondition = (id: string) => {
+    setEditHealth((prev) => {
+      if (id === "none") {
+        return { ...prev, medicalConditions: prev.medicalConditions.includes("none") ? [] : ["none"] };
+      }
+      const without = prev.medicalConditions.filter((c) => c !== "none");
+      return {
+        ...prev,
+        medicalConditions: without.includes(id) ? without.filter((c) => c !== id) : [...without, id],
+      };
+    });
+  };
+
+  const saveHealthProfile = () => {
+    setProfile({ healthProfile: editHealth });
+    setShowHealthEditor(false);
   };
 
   return (
@@ -106,6 +206,77 @@ export default function Profile() {
       </div>
 
       <div className="px-5 mt-6 space-y-4">
+        <div className="bg-[#131829] rounded-2xl border border-[#1C2237] overflow-hidden">
+          <button
+            onClick={openHealthEditor}
+            className="w-full p-4 flex items-center gap-3 border-b border-[#1C2237]"
+            data-testid="button-edit-health-profile"
+          >
+            <HeartPulse className="w-5 h-5 text-[#FF6B35]" />
+            <h3 className="font-semibold flex-1 text-left">Health Profile</h3>
+            <ChevronRight className="w-4 h-4 text-[#4A5073]" />
+          </button>
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-[#8A8FA8]">Body Type</span>
+              <span className="text-sm font-medium" data-testid="text-health-body-type">
+                {bodyTypeLabels[hp.bodyType] || "Not set"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-[#8A8FA8]">Activity Level</span>
+              <span className="text-sm font-medium" data-testid="text-health-activity">
+                {activityLabels[hp.activityLevel] || "Not set"}
+              </span>
+            </div>
+            <div className="flex items-start justify-between">
+              <span className="text-sm text-[#8A8FA8]">Conditions</span>
+              <div className="text-right" data-testid="text-health-conditions">
+                {hp.medicalConditions.length === 0 ? (
+                  <span className="text-sm font-medium">Not set</span>
+                ) : (
+                  <div className="flex flex-wrap gap-1 justify-end">
+                    {hp.medicalConditions.map((c) => (
+                      <span
+                        key={c}
+                        className={`text-xs px-2 py-0.5 rounded-full ${
+                          HIGH_RISK_CONDITIONS.includes(c)
+                            ? "bg-[#FF4757]/20 text-[#FF4757]"
+                            : "bg-[#1C2237] text-[#8A8FA8]"
+                        }`}
+                      >
+                        {conditionLabels[c] || c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            {hp.onMedication && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-[#8A8FA8]">Medication</span>
+                <span className="text-sm font-medium text-[#FFB800]" data-testid="text-health-medication">
+                  Yes{hp.medicationNotes ? ` — ${hp.medicationNotes}` : ""}
+                </span>
+              </div>
+            )}
+            {hp.dietType && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-[#8A8FA8]">Diet</span>
+                <span className="text-sm font-medium" data-testid="text-health-diet">
+                  {dietLabels[hp.dietType] || hp.dietType}
+                </span>
+              </div>
+            )}
+            {hasHighRisk && (
+              <div className="flex items-center gap-2 mt-2 px-3 py-2 rounded-lg bg-[#FF4757]/10 border border-[#FF4757]/20">
+                <AlertTriangle className="w-4 h-4 text-[#FF4757] flex-shrink-0" />
+                <p className="text-xs text-[#FF4757]">Consult your doctor before fasting</p>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="bg-[#131829] rounded-2xl border border-[#1C2237] overflow-hidden">
           <div className="p-4 flex items-center gap-3 border-b border-[#1C2237]">
             <Target className="w-5 h-5 text-[#00E5A0]" />
@@ -233,7 +404,7 @@ export default function Profile() {
 
         <div className="p-4 rounded-2xl bg-[#FF4757]/5 border border-[#FF4757]/20">
           <p className="text-xs text-[#8A8FA8] leading-relaxed">
-            ⚕️ This app is for informational and tracking purposes only. It does not provide
+            This app is for informational and tracking purposes only. It does not provide
             medical advice, diagnosis, or treatment. Consult your doctor before fasting,
             especially if you have any medical conditions.
           </p>
@@ -291,6 +462,152 @@ export default function Profile() {
                 Built with care. Your health data stays on your device.
               </p>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showHealthEditor && (
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-end justify-center">
+          <div className="bg-[#131829] rounded-t-2xl p-6 w-full max-w-md border-t border-[#1C2237] max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-xl font-bold">Edit Health Profile</h3>
+              <button onClick={() => setShowHealthEditor(false)} data-testid="button-close-health-editor">
+                <X className="w-5 h-5 text-[#4A5073]" />
+              </button>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <p className="text-sm font-semibold mb-2">Body Type</p>
+                <div className="flex flex-wrap gap-2">
+                  {bodyTypes.map((b) => (
+                    <button
+                      key={b.id}
+                      onClick={() => setEditHealth((prev) => ({ ...prev, bodyType: b.id }))}
+                      className={`px-4 py-2 rounded-xl border-2 text-sm transition-all ${
+                        editHealth.bodyType === b.id
+                          ? "border-[#00E5A0] bg-[#00E5A0]/10"
+                          : "border-[#1C2237] bg-[#0A0E1A]"
+                      }`}
+                      data-testid={`edit-body-${b.id}`}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold mb-2">Medical Conditions</p>
+                <div className="flex flex-col gap-2">
+                  {medicalConditionsList.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => toggleEditCondition(c.id)}
+                      className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border-2 text-sm text-left transition-all ${
+                        editHealth.medicalConditions.includes(c.id)
+                          ? c.risk
+                            ? "border-[#FF4757] bg-[#FF4757]/10"
+                            : "border-[#00E5A0] bg-[#00E5A0]/10"
+                          : "border-[#1C2237] bg-[#0A0E1A]"
+                      }`}
+                      data-testid={`edit-condition-${c.id}`}
+                    >
+                      <div
+                        className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 ${
+                          editHealth.medicalConditions.includes(c.id)
+                            ? c.risk
+                              ? "bg-[#FF4757] border-[#FF4757]"
+                              : "bg-[#00E5A0] border-[#00E5A0]"
+                            : "border-[#4A5073]"
+                        }`}
+                      >
+                        {editHealth.medicalConditions.includes(c.id) && (
+                          <span className="text-[10px] text-[#0A0E1A]">✓</span>
+                        )}
+                      </div>
+                      <span>{c.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm font-semibold">On medication requiring food?</p>
+                  <button
+                    onClick={() => setEditHealth((prev) => ({ ...prev, onMedication: !prev.onMedication, medicationNotes: prev.onMedication ? "" : prev.medicationNotes }))}
+                    className={`w-12 h-7 rounded-full relative transition-all ${
+                      editHealth.onMedication ? "bg-[#FFB800]" : "bg-[#1C2237]"
+                    }`}
+                    data-testid="edit-toggle-medication"
+                  >
+                    <div
+                      className={`w-5 h-5 rounded-full bg-white absolute top-1 transition-all ${
+                        editHealth.onMedication ? "left-6" : "left-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+                {editHealth.onMedication && (
+                  <input
+                    value={editHealth.medicationNotes}
+                    onChange={(e) => setEditHealth((prev) => ({ ...prev, medicationNotes: e.target.value }))}
+                    placeholder="Brief description (optional)"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0A0E1A] border border-[#1C2237] text-sm text-white placeholder:text-[#4A5073] focus:outline-none focus:border-[#FFB800]"
+                    data-testid="edit-input-medication-notes"
+                  />
+                )}
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold mb-2">Activity Level</p>
+                <div className="flex flex-wrap gap-2">
+                  {activityLevels.map((a) => (
+                    <button
+                      key={a.id}
+                      onClick={() => setEditHealth((prev) => ({ ...prev, activityLevel: a.id }))}
+                      className={`px-4 py-2 rounded-xl border-2 text-sm transition-all ${
+                        editHealth.activityLevel === a.id
+                          ? "border-[#00E5A0] bg-[#00E5A0]/10"
+                          : "border-[#1C2237] bg-[#0A0E1A]"
+                      }`}
+                      data-testid={`edit-activity-${a.id}`}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold mb-2">Diet Type</p>
+                <div className="flex flex-wrap gap-2">
+                  {dietTypes.map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => setEditHealth((prev) => ({ ...prev, dietType: prev.dietType === d.id ? "" : d.id }))}
+                      className={`px-4 py-2 rounded-xl border-2 text-sm transition-all ${
+                        editHealth.dietType === d.id
+                          ? "border-[#00E5A0] bg-[#00E5A0]/10"
+                          : "border-[#1C2237] bg-[#0A0E1A]"
+                      }`}
+                      data-testid={`edit-diet-${d.id}`}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={saveHealthProfile}
+              className="w-full mt-6 py-4 rounded-2xl bg-gradient-to-r from-[#00E5A0] to-[#00B4D8] text-[#0A0E1A] font-bold text-lg"
+              data-testid="button-save-health-profile"
+            >
+              Save Changes
+            </button>
           </div>
         </div>
       )}
