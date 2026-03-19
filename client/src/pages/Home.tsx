@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useFastingStore, FASTING_PHASES, getCurrentPhase } from "@/store/fastingStore";
 import CircularTimer from "@/components/fasting/CircularTimer";
 import PhaseTimeline from "@/components/fasting/PhaseTimeline";
-import { Droplets, Smile, ClipboardList, Square, Flame, Trophy, Clock } from "lucide-react";
+import { Droplets, Smile, ClipboardList, Square, Flame, Trophy, Clock, Zap, Coffee } from "lucide-react";
 
 const moods = ["Great", "Good", "Okay", "Tired", "Struggling"];
 const symptomsList = ["Headache", "Dizziness", "Hunger Pangs", "Fatigue", "Nausea", "Irritability", "None"];
@@ -32,6 +32,8 @@ export default function Home() {
     startFast,
     endFast,
     logWater,
+    logElectrolyte,
+    logCoffee,
     logMood,
     logSymptoms,
     toggleChecklistItem,
@@ -208,33 +210,51 @@ export default function Home() {
             <PhaseTimeline elapsedHours={elapsedHours} />
           </div>
 
-          <div className="flex gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <button
               onClick={logWater}
-              className="flex-1 bg-[#131829] rounded-2xl p-4 flex flex-col items-center gap-2 border border-[#1C2237] active:scale-[0.97] transition-transform"
+              className="bg-[#131829] rounded-2xl p-3 flex flex-col items-center gap-1.5 border border-[#1C2237] active:scale-[0.97] transition-transform"
               data-testid="button-log-water"
             >
-              <Droplets className="w-6 h-6 text-[#00B4D8]" />
-              <span className="text-xs text-[#8A8FA8]">Log Water</span>
-              <span className="text-sm font-bold">
+              <Droplets className="w-5 h-5 text-[#00B4D8]" />
+              <span className="text-[10px] text-[#8A8FA8]">Water</span>
+              <span className="text-xs font-bold">
                 {activeFast.waterIntake}/{profile.dailyWaterTarget}
               </span>
             </button>
             <button
+              onClick={logElectrolyte}
+              className="bg-[#131829] rounded-2xl p-3 flex flex-col items-center gap-1.5 border border-[#1C2237] active:scale-[0.97] transition-transform"
+              data-testid="button-log-electrolyte"
+            >
+              <Zap className="w-5 h-5 text-[#FFB800]" />
+              <span className="text-[10px] text-[#8A8FA8]">Electrolytes</span>
+              <span className="text-xs font-bold">{activeFast.electrolyteIntake ?? 0}</span>
+            </button>
+            <button
+              onClick={logCoffee}
+              className="bg-[#131829] rounded-2xl p-3 flex flex-col items-center gap-1.5 border border-[#1C2237] active:scale-[0.97] transition-transform"
+              data-testid="button-log-coffee"
+            >
+              <Coffee className="w-5 h-5 text-[#FF6B35]" />
+              <span className="text-[10px] text-[#8A8FA8]">Coffee</span>
+              <span className="text-xs font-bold">{activeFast.coffeeIntake ?? 0}</span>
+            </button>
+            <button
               onClick={() => setShowMoodPicker(true)}
-              className="flex-1 bg-[#131829] rounded-2xl p-4 flex flex-col items-center gap-2 border border-[#1C2237] active:scale-[0.97] transition-transform"
+              className="bg-[#131829] rounded-2xl p-3 flex flex-col items-center gap-1.5 border border-[#1C2237] active:scale-[0.97] transition-transform"
               data-testid="button-log-mood"
             >
-              <Smile className="w-6 h-6 text-[#FFB800]" />
-              <span className="text-xs text-[#8A8FA8]">Log Mood</span>
+              <Smile className="w-5 h-5 text-[#00E5A0]" />
+              <span className="text-[10px] text-[#8A8FA8]">Mood</span>
             </button>
             <button
               onClick={() => setShowSymptomPicker(true)}
-              className="flex-1 bg-[#131829] rounded-2xl p-4 flex flex-col items-center gap-2 border border-[#1C2237] active:scale-[0.97] transition-transform"
+              className="bg-[#131829] rounded-2xl p-3 flex flex-col items-center gap-1.5 border border-[#1C2237] active:scale-[0.97] transition-transform"
               data-testid="button-log-symptoms"
             >
-              <ClipboardList className="w-6 h-6 text-[#7B61FF]" />
-              <span className="text-xs text-[#8A8FA8]">Symptoms</span>
+              <ClipboardList className="w-5 h-5 text-[#7B61FF]" />
+              <span className="text-[10px] text-[#8A8FA8]">Symptoms</span>
             </button>
           </div>
 
@@ -252,16 +272,30 @@ export default function Home() {
         <div className="fixed inset-0 bg-black/70 z-50 flex items-end justify-center p-5">
           <div className="bg-[#131829] rounded-2xl p-6 w-full max-w-md border border-[#1C2237]">
             <h3 className="text-xl font-bold mb-2">End your fast?</h3>
-            <p className="text-[#8A8FA8] mb-6">
+            <p className="text-[#8A8FA8] mb-4">
               You've been fasting for {formatDuration(elapsedMs)}
             </p>
+
+            <div className="bg-[#00E5A0]/5 rounded-xl p-4 mb-5 border border-[#00E5A0]/20">
+              <p className="text-sm font-semibold text-[#00E5A0] mb-2">
+                Break Your Fast Gently
+              </p>
+              <p className="text-xs text-[#8A8FA8] leading-relaxed">
+                {elapsedHours < 18
+                  ? "Start with something light — a small portion of fruit, yogurt, or a handful of nuts works well."
+                  : elapsedHours < 36
+                  ? "Begin with bone broth or a light soup, then wait 30 minutes before eating a small, balanced meal. Avoid heavy or processed foods."
+                  : "Start with bone broth only. After 1-2 hours, try soft foods like eggs or steamed vegetables. Avoid large meals for the first 24 hours to prevent refeeding issues."}
+              </p>
+            </div>
+
             <div className="flex gap-3">
               <button
                 onClick={() => setShowEndConfirm(false)}
                 className="flex-1 py-3 rounded-xl bg-[#00E5A0]/10 text-[#00E5A0] font-semibold"
                 data-testid="button-keep-going"
               >
-                Keep Going 💪
+                Keep Going
               </button>
               <button
                 onClick={handleEndFast}
@@ -361,6 +395,16 @@ export default function Home() {
                   <span className="text-[#8A8FA8]">Water</span>
                   <span className="font-semibold">{completedFasts[0].waterIntake} glasses</span>
                 </div>
+                {(completedFasts[0].electrolyteIntake > 0 || completedFasts[0].coffeeIntake > 0) && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-[#8A8FA8]">Supplements</span>
+                    <span className="font-semibold">
+                      {completedFasts[0].electrolyteIntake > 0 && `${completedFasts[0].electrolyteIntake} electrolytes`}
+                      {completedFasts[0].electrolyteIntake > 0 && completedFasts[0].coffeeIntake > 0 && ", "}
+                      {completedFasts[0].coffeeIntake > 0 && `${completedFasts[0].coffeeIntake} coffees`}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
             <p className="text-[#00E5A0] text-sm mb-4">

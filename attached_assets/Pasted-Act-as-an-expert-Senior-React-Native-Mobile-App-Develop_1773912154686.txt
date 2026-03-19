@@ -1,0 +1,88 @@
+Act as an expert Senior React Native Mobile App Developer. Your task is to build a production-ready, fully functional mobile application named "Autophagy: Longevity & Anti-Aging". 
+
+You will use React Native with Expo, TypeScript, and standard Expo libraries. For state management, use Zustand. For local storage, use @react-native-async-storage/async-storage. For UI components and Material Design principles, use react-native-paper. For icons, use @expo/vector-icons.
+
+### APP OVERVIEW & CONTEXT
+The app is an advanced fasting tracker focused on cellular longevity and "Autophagy". The core experience revolves around a dynamic tracking timer that visually transitions through different scientific stages of fasting. It must be comfortable to use, visually appealing (Material Design fitness aesthetic), and prioritize user safety.
+
+### COLOR PALETTE & UI DESIGN (MATERIAL DESIGN)
+Reference a modern fitness app aesthetic (like the provided Figma context). Use a dark mode preferred Material Design theme or a clean light mode with the following conceptual palette:
+- Primary: Deep Indigo or Purple (representing longevity/cellular health)
+- Secondary: Teal or Emerald Green (representing healing/vitality)
+- Background: Very dark grey/black (#121212) or clean white (#FAFAFA)
+- Cards/Surfaces: #1E1E1E (dark) or #FFFFFF (light)
+- Typography: Clean, legible sans-serif. Large readable numbers for the timer.
+
+### CORE FASTING STAGES (CRITICAL LOGIC)
+The timer UI must clearly indicate the current stage based on elapsed time. 
+Stage 1: 0 - 12 Hours -> "Fasting State" (Glycogen depletion phase)
+Stage 2: 12 - 16 Hours -> "Mild Autophagy" (Entry-level, subtle cellular repair)
+Stage 3: 16 - 24 Hours -> "Moderate Autophagy" (Clearing damaged proteins, noticeable markers)
+Stage 4: 24 - 48 Hours -> "Stronger Autophagy" (300% spike, deep cellular regeneration)
+Stage 5: > 48 Hours -> "Professional Only" (Intense healing, caution tape styling/warning)
+
+### REQUIRED FEATURES & SCREENS
+
+1. ONBOARDING & SAFETY DISCLAIMER (First Launch Only)
+- A screen that mandates the user agrees to a safety disclaimer: "Fasting is powerful but not risk-free. Not recommended for children, elderly, pregnant women, or individuals with eating disorders, diabetes, or low blood pressure. Always consult a healthcare professional. This app is not medical advice."
+- Basic user setup: Target fasting goal (e.g., 16 hours).
+
+2. HOME / TRACKER SCREEN (The Core Interface)
+- A massive, beautiful circular progress indicator showing the current fast duration (Hours, Minutes, Seconds).
+- The circle should change color dynamically as the user enters a new Autophagy Stage.
+- "Start Fast" and "End Fast" massive FAB (Floating Action Buttons).
+- Current Stage Indicator: A card beneath the timer explaining the current stage (e.g., "Mild Autophagy: Your body is currently recycling cellular waste").
+- Quick Loggers: Two small buttons under the timer for user comfort -> "💧 Log Water" and "🧂 Log Electrolytes/Coffee".
+
+3. END FAST / BREAK GENTLY MODAL
+- When the user clicks "End Fast", do not just stop the timer. Show a Modal that says: "Great job! Remember to break your fast gently. Start with light foods like bone broth or fruits to avoid digestive issues."
+- Save the completed fast to AsyncStorage.
+
+4. HISTORY & STATS SCREEN
+- A flatlist displaying past fasts (Date, Total Time, Max Stage Reached).
+- A simple statistics card showing: Total Fasts Completed, Longest Fast, Average Fast Time.
+
+5. LEARN / SCIENCE TAB
+- A scrollable article section using the data provided:
+  - "What Triggers Autophagy?" (Low insulin, AMPK, mTOR inhibition).
+  - "Fasting Durations Breakdown" (Details on 12-16h, 18-24h, 24-48h, 48h+).
+  - "Tips for Safe Fasting" (Hydration, breaking gently, monitoring, who should avoid it).
+
+### TECHNICAL IMPLEMENTATION STEPS FOR THE AGENT
+
+STEP 1: INITIALIZATION
+- Initialize the Expo project with TypeScript.
+- Install necessary packages: `zustand`, `@react-native-async-storage/async-storage`, `react-native-paper`, `date-fns`, `react-native-svg` (for the circular timer if needed, or use a pre-built circular progress package like `react-native-circular-progress-indicator`).
+
+STEP 2: STATE MANAGEMENT (Zustand)
+Create a `useFastStore` that handles:
+- `isFasting` (boolean)
+- `fastStartTime` (timestamp or null)
+- `fastGoal` (number in hours)
+- `fastHistory` (array of objects: { id, startTime, endTime, duration, maxStage })
+- `waterLogged` (number), `electrolytesLogged` (number)
+- Actions: `startFast`, `endFast`, `logWater`, `logElectrolyte`, `clearCurrentFastData`.
+- Wrap the store in zustand/middleware `persist` to ensure the timer survives app restarts.
+
+STEP 3: NAVIGATION
+- Set up `@react-navigation/native` and `@react-navigation/bottom-tabs`.
+- Create 3 tabs: Tracker (Home), History, Learn.
+
+STEP 4: BUILD THE UI
+- Implement the Material Design theme using React Native Paper.
+- Build the Tracker Screen. Use a `setInterval` inside a `useEffect` to update the elapsed time every second while `isFasting` is true.
+- Write a helper function `getCurrentStage(elapsedHours)` that returns the stage name, description, and an associated color based on the strict hours logic provided above. Bind this color to the circular progress ring.
+
+STEP 5: POLISH AND EDGE CASES
+- Ensure that if the user closes the app and reopens it, the timer calculates the elapsed time accurately from `fastStartTime` compared to `Date.now()`.
+- Add the Disclaimer modal on initial load if `hasSeenDisclaimer` is false in local storage.
+- Ensure all layouts are responsive and look like a production-ready fitness application.
+
+Write the code file by file, ensuring no mock data is used for the actual tracking logic. Do not hallucinate missing features; stick strictly to the prompt. Ensure the app runs without syntax errors. Begin coding.
+
+Why this prompt works:
+
+1. Role-based & Strict: It forces the AI into the role of a Senior Developer and explicitly forbids hallucinations or placeholders.
+2. Pre-structured Architecture: By dictating the state manager (Zustand) and the storage method (AsyncStorage), the AI won't waste time guessing how to save the fasting data when the app closes (which is the #1 reason AI-built timer apps fail).
+3. Real-Time Syncing: I included instructions for the AI to calculate time based on Date.now() - fastStartTime rather than relying on a background timer, which prevents the timer from pausing when the user puts the app in the background.
+4. Integration of your exact text: The scientific stages, the disclaimer, and the safe-breaking rules are hardcoded into the UI instructions so the AI includes them exactly as requested.

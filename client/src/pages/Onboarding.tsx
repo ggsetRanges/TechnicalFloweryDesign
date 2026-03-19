@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useFastingStore } from "@/store/fastingStore";
-import { ChevronRight, ChevronLeft, Sparkles, Bell, BellOff } from "lucide-react";
+import { ChevronRight, ChevronLeft, Sparkles, ShieldAlert } from "lucide-react";
 
 const goals = [
   { id: "cellular", icon: "🧬", label: "Cellular Renewal & Anti-Aging" },
@@ -17,6 +17,81 @@ const levels = [
   { id: "advanced", label: "Advanced", desc: "Experienced with extended fasts" },
 ];
 
+function DisclaimerScreen({ onAccept }: { onAccept: () => void }) {
+  const [accepted, setAccepted] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[#0A0E1A] text-white flex flex-col" data-testid="disclaimer-screen">
+      <div className="flex-1 flex flex-col px-6 py-12">
+        <div className="flex items-center justify-center mb-8">
+          <div className="w-20 h-20 rounded-full bg-[#FF4757]/10 flex items-center justify-center">
+            <ShieldAlert className="w-10 h-10 text-[#FF4757]" />
+          </div>
+        </div>
+
+        <h1 className="text-2xl font-bold text-center mb-2" data-testid="text-disclaimer-title">
+          Important Health Disclaimer
+        </h1>
+        <p className="text-[#8A8FA8] text-center text-sm mb-8">
+          Please read carefully before continuing
+        </p>
+
+        <div className="bg-[#131829] rounded-2xl p-5 border border-[#FF4757]/20 space-y-4">
+          <p className="text-sm text-[#8A8FA8] leading-relaxed">
+            Fasting is a powerful practice but is not risk-free. This app is designed for
+            educational and tracking purposes only and does <strong className="text-white">not</strong> provide
+            medical advice, diagnosis, or treatment.
+          </p>
+
+          <div className="bg-[#FF4757]/5 rounded-xl p-4">
+            <p className="text-sm text-[#FF4757] font-semibold mb-2">
+              Fasting is NOT recommended for:
+            </p>
+            <ul className="text-sm text-[#8A8FA8] space-y-1">
+              <li>• Children and teenagers</li>
+              <li>• Pregnant or breastfeeding women</li>
+              <li>• Elderly individuals</li>
+              <li>• People with eating disorders or history of them</li>
+              <li>• Individuals with diabetes or low blood pressure</li>
+              <li>• Anyone on medications that require food intake</li>
+            </ul>
+          </div>
+
+          <p className="text-sm text-[#8A8FA8] leading-relaxed">
+            Always consult a qualified healthcare professional before beginning any fasting
+            program. Extended fasting (24+ hours) should only be done under medical supervision.
+          </p>
+        </div>
+
+        <label className="flex items-start gap-3 mt-6 cursor-pointer" data-testid="label-accept-disclaimer">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => setAccepted(e.target.checked)}
+            className="mt-1 w-5 h-5 accent-[#00E5A0] flex-shrink-0"
+            data-testid="checkbox-accept-disclaimer"
+          />
+          <span className="text-sm text-[#8A8FA8]">
+            I have read and understood this disclaimer. I acknowledge that this app is not a
+            substitute for professional medical advice and I use it at my own risk.
+          </span>
+        </label>
+      </div>
+
+      <div className="px-6 pb-8">
+        <button
+          onClick={onAccept}
+          disabled={!accepted}
+          className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#00E5A0] to-[#00B4D8] text-[#0A0E1A] font-bold text-lg disabled:opacity-30 transition-opacity"
+          data-testid="button-accept-disclaimer"
+        >
+          I Understand & Accept
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [selectedGoal, setSelectedGoal] = useState("");
@@ -27,7 +102,11 @@ export default function Onboarding() {
     dailyReminder: true,
     weeklySummary: true,
   });
-  const { setProfile, completeOnboarding } = useFastingStore();
+  const { profile, setProfile, acceptDisclaimer, completeOnboarding } = useFastingStore();
+
+  if (!profile.disclaimerAccepted) {
+    return <DisclaimerScreen onAccept={acceptDisclaimer} />;
+  }
 
   const next = () => setStep((s) => Math.min(s + 1, 3));
   const prev = () => setStep((s) => Math.max(s - 1, 0));

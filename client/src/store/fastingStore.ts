@@ -17,6 +17,7 @@ export interface UserProfile {
   };
   createdAt: string;
   onboardingCompleted: boolean;
+  disclaimerAccepted: boolean;
 }
 
 export interface FastingPlan {
@@ -35,6 +36,8 @@ export interface ActiveFast {
   startTime: string;
   targetDuration: number;
   waterIntake: number;
+  electrolyteIntake: number;
+  coffeeIntake: number;
   moods: Array<{ timestamp: string; mood: string }>;
   symptoms: Array<{ timestamp: string; symptoms: string[] }>;
   notes: string;
@@ -49,6 +52,8 @@ export interface CompletedFast {
   targetDuration: number;
   actualDuration: number;
   waterIntake: number;
+  electrolyteIntake: number;
+  coffeeIntake: number;
   moods: Array<{ timestamp: string; mood: string }>;
   symptoms: Array<{ timestamp: string; symptoms: string[] }>;
   phasesReached: string[];
@@ -176,12 +181,15 @@ interface FastingStore {
   todayChecklist: ChecklistItem[];
 
   setProfile: (profile: Partial<UserProfile>) => void;
+  acceptDisclaimer: () => void;
   completeOnboarding: () => void;
   setActivePlan: (plan: FastingPlan) => void;
   addCustomPlan: (plan: FastingPlan) => void;
   startFast: () => void;
   endFast: () => void;
   logWater: () => void;
+  logElectrolyte: () => void;
+  logCoffee: () => void;
   logMood: (mood: string) => void;
   logSymptoms: (symptoms: string[]) => void;
   setFastNotes: (notes: string) => void;
@@ -230,6 +238,7 @@ export const useFastingStore = create<FastingStore>()(
         },
         createdAt: new Date().toISOString(),
         onboardingCompleted: false,
+        disclaimerAccepted: false,
       },
       activePlan: DEFAULT_PLANS[0],
       customPlans: [],
@@ -240,6 +249,11 @@ export const useFastingStore = create<FastingStore>()(
       setProfile: (updates) =>
         set((state) => ({
           profile: { ...state.profile, ...updates },
+        })),
+
+      acceptDisclaimer: () =>
+        set((state) => ({
+          profile: { ...state.profile, disclaimerAccepted: true },
         })),
 
       completeOnboarding: () =>
@@ -263,6 +277,8 @@ export const useFastingStore = create<FastingStore>()(
           startTime: new Date().toISOString(),
           targetDuration: state.activePlan.fastingHours,
           waterIntake: 0,
+          electrolyteIntake: 0,
+          coffeeIntake: 0,
           moods: [],
           symptoms: [],
           notes: "",
@@ -288,6 +304,8 @@ export const useFastingStore = create<FastingStore>()(
           targetDuration: state.activeFast.targetDuration,
           actualDuration: durationMinutes,
           waterIntake: state.activeFast.waterIntake,
+          electrolyteIntake: state.activeFast.electrolyteIntake,
+          coffeeIntake: state.activeFast.coffeeIntake,
           moods: state.activeFast.moods,
           symptoms: state.activeFast.symptoms,
           phasesReached: getPhasesReached(elapsedHours),
@@ -308,6 +326,28 @@ export const useFastingStore = create<FastingStore>()(
             activeFast: {
               ...state.activeFast,
               waterIntake: state.activeFast.waterIntake + 1,
+            },
+          };
+        }),
+
+      logElectrolyte: () =>
+        set((state) => {
+          if (!state.activeFast) return state;
+          return {
+            activeFast: {
+              ...state.activeFast,
+              electrolyteIntake: (state.activeFast.electrolyteIntake ?? 0) + 1,
+            },
+          };
+        }),
+
+      logCoffee: () =>
+        set((state) => {
+          if (!state.activeFast) return state;
+          return {
+            activeFast: {
+              ...state.activeFast,
+              coffeeIntake: (state.activeFast.coffeeIntake ?? 0) + 1,
             },
           };
         }),
@@ -375,6 +415,7 @@ export const useFastingStore = create<FastingStore>()(
             },
             createdAt: new Date().toISOString(),
             onboardingCompleted: false,
+            disclaimerAccepted: false,
           },
           activePlan: DEFAULT_PLANS[0],
           customPlans: [],
@@ -390,6 +431,27 @@ export const useFastingStore = create<FastingStore>()(
     }),
     {
       name: "autophagy-fasting-store",
+      version: 1,
+      migrate: (persistedState: any, version: number) => {
+        const state = persistedState as any;
+        if (version === 0) {
+          if (state.profile) {
+            state.profile.disclaimerAccepted = state.profile.disclaimerAccepted ?? false;
+          }
+          if (state.activeFast) {
+            state.activeFast.electrolyteIntake = state.activeFast.electrolyteIntake ?? 0;
+            state.activeFast.coffeeIntake = state.activeFast.coffeeIntake ?? 0;
+          }
+          if (state.completedFasts) {
+            state.completedFasts = state.completedFasts.map((f: any) => ({
+              ...f,
+              electrolyteIntake: f.electrolyteIntake ?? 0,
+              coffeeIntake: f.coffeeIntake ?? 0,
+            }));
+          }
+        }
+        return state;
+      },
     }
   )
 );
