@@ -1,0 +1,384 @@
+Build a production-ready mobile-first wellness application called "Autophagy: Longevity & Anti-Aging" using React Native (Expo) with TypeScript, Expo Router for navigation, AsyncStorage for local persistence, and Zustand for state management. The app is a fasting tracker that helps users monitor and manage their fasting sessions with a focus on autophagy levels. Use a premium dark-theme UI inspired by this Figma reference for layout and component style cues: https://www.figma.com/design/Njqh1hyTnFBS4lMtYhFfdC/Fitness-App---50--Screen----Community-?node-id=0-1&p=f&t=7xBrvqNABUhKGnC8-0
+
+TECH STACK
+Framework: React Native with Expo SDK (latest stable)
+Language: TypeScript (strict mode)
+Navigation: Expo Router (file-based routing with bottom tab navigator)
+State Management: Zustand with AsyncStorage persistence middleware
+Local Storage: @react-native-async-storage/async-storage
+Charts: react-native-chart-kit or victory-native for progress charts
+Animations: react-native-reanimated and react-native-animated-circular-progress for the fasting timer ring
+Notifications: expo-notifications for fasting reminders and milestone alerts
+Haptics: expo-haptics for tactile feedback on interactions
+Icons: @expo/vector-icons (Ionicons and MaterialCommunityIcons)
+Date/Time: date-fns for all date and time calculations
+SVG: react-native-svg for custom graphics
+COLOR PALETTE & DESIGN SYSTEM
+Use a premium dark theme throughout:
+
+Background Primary: #0A0E1A (deep navy black)
+Background Secondary: #131829 (card backgrounds)
+Background Tertiary: #1C2237 (elevated surfaces)
+Accent Primary: #00E5A0 (vibrant green for active states, primary CTA)
+Accent Secondary: #7B61FF (purple for secondary highlights)
+Accent Warning: #FFB800 (amber for warnings and moderate states)
+Accent Danger: #FF4757 (red for danger zones and stop actions)
+Text Primary: #FFFFFF
+Text Secondary: #8A8FA8
+Text Muted: #4A5073
+Gradient Primary: linear-gradient from #00E5A0 to #00B4D8
+Gradient Autophagy: linear-gradient from #7B61FF to #00E5A0
+Typography: Use system fonts with weights — Bold (700) for headings, SemiBold (600) for subheadings, Regular (400) for body, Medium (500) for labels. Base size 16px. All corners should be rounded (border-radius: 16px for cards, 12px for buttons, 999px for pills). Use subtle shadows and glassmorphism effects on cards (semi-transparent backgrounds with blur where supported).
+
+APP STRUCTURE & SCREENS
+Bottom Tab Navigation (5 tabs):
+Home (house icon) — Main fasting dashboard and timer
+Plans (calendar icon) — Fasting plan selection and scheduling
+Insights (bar-chart icon) — Statistics, streaks, and history
+Learn (book-open icon) — Educational content about autophagy and fasting
+Profile (person icon) — User settings, goals, and preferences
+SCREEN-BY-SCREEN DETAILED SPECIFICATIONS
+1. ONBOARDING FLOW (shown only on first launch)
+Create a 4-step onboarding sequence with swipeable pages and a progress indicator at the top:
+
+Screen 1 — Welcome:
+
+Large animated illustration or Lottie-style animation placeholder showing a cell regenerating
+Title: "Welcome to Autophagy"
+Subtitle: "Your journey to cellular renewal and longevity starts here"
+"Get Started" button
+Screen 2 — Goal Selection:
+
+Title: "What's your primary goal?"
+Selectable cards (single select) with icons:
+🧬 "Cellular Renewal & Anti-Aging"
+⚖️ "Weight Management"
+🧠 "Mental Clarity & Focus"
+💪 "Overall Health & Longevity"
+🩺 "Medical/Therapeutic (Doctor Supervised)"
+Store selection in user profile
+Screen 3 — Experience Level:
+
+Title: "What's your fasting experience?"
+Selectable options:
+"Complete Beginner" — never fasted intentionally
+"Tried It Before" — done a few fasts
+"Intermediate" — regular intermittent faster
+"Advanced" — experienced with extended fasts
+This determines the default recommended plan
+Screen 4 — Notification Preferences:
+
+Title: "Stay on Track"
+Toggle options:
+Fasting milestone alerts (e.g., "You've entered autophagy zone!")
+Hydration reminders every 2 hours during fasting
+Daily fasting reminders at a user-selected time
+Weekly progress summaries
+"Start My Journey" button that saves everything and navigates to Home
+2. HOME SCREEN — Fasting Dashboard & Timer
+This is the core screen. It has two states: Idle (not fasting) and Active (fasting in progress).
+
+IDLE STATE:
+
+Greeting at top: "Good [morning/afternoon/evening], [Name]" with current date
+A quick stats row showing: Current Streak (🔥 days), Total Fasts completed, Total Hours fasted
+Large circular ring (250px diameter) in the center, empty/dimmed, with text inside: "Ready to Fast" and below it the currently selected plan name (e.g., "16:8 Intermittent")
+"Start Fasting" button — large, prominent, gradient green (#00E5A0 to #00B4D8), full width with rounded corners. When tapped: record the start timestamp, trigger haptic feedback, and transition to Active state with an animation.
+Below the button: A card titled "Your Current Plan" showing the selected fasting mode with its duration and a "Change Plan" link
+A "Today's Checklist" card with toggleable items:
+☐ Drink 8 glasses of water
+☐ Take electrolytes
+☐ Light exercise or walk
+☐ Journal how you feel
+A "What Happens During Your Fast" timeline preview card (mini version of the autophagy timeline — see below)
+ACTIVE STATE (Fasting in Progress):
+
+The large circular progress ring (animated, fills clockwise) showing:
+Inside the ring: elapsed time in HH:MM:SS format (large, bold, white)
+Below the time: "of [target]h goal" (e.g., "of 16h goal")
+Below that: percentage complete
+The ring color changes based on the current autophagy phase (see phase system below)
+Current Phase Indicator — a prominent banner below the ring:
+Shows the current phase name, icon, and a one-line description
+Example: "🔥 Fat Burning Zone — Your body is switching to fat for fuel"
+Tapping it opens a modal with full phase details
+Autophagy Timeline — a vertical timeline showing all phases with the current one highlighted and glowing. Each phase shows its start hour and a brief description. Phases already passed show a green checkmark. Future phases are dimmed. The phases are: Phase 1: Blood Sugar Normalization (0-4 hours)
+Icon: 🍽️ | Color: #4A5073
+"Insulin drops, blood sugar stabilizes. Your last meal is being digested."
+Phase 2: Glycogen Depletion (4-8 hours)
+Icon: ⚡ | Color: #FFB800
+"Liver glycogen stores are being used up. Energy shifts beginning."
+Phase 3: Fat Burning / Ketosis Begins (8-12 hours)
+Icon: 🔥 | Color: #FF6B35
+"Fat oxidation increases. Ketone production starts for brain fuel."
+Phase 4: Mild Autophagy (12-16 hours)
+Icon: 🧹 | Color: #7B61FF
+"Cellular cleanup begins! Damaged proteins start being recycled."
+Phase 5: Moderate Autophagy (16-24 hours)
+Icon: 🧬 | Color: #00E5A0
+"Autophagy ramps up significantly. Growth hormone surges. Deep cellular repair underway."
+Phase 6: Strong Autophagy (24-48 hours)
+Icon: ✨ | Color: #00B4D8
+"Autophagy peaks — up to 300% increase. Inflammation drops. Cellular regeneration is at its strongest."
+Phase 7: Deep Renewal (48+ hours)
+Icon: 🔬 | Color: #FF4757
+"Stem cell regeneration may begin. FOR EXPERIENCED FASTERS WITH MEDICAL SUPERVISION ONLY."
+Quick Action Buttons Row:
+"Log Water" (💧) — taps increment a water counter (show glasses filled: X/8)
+"Log Mood" (😊) — opens a mood selector: Great, Good, Okay, Tired, Struggling
+"Log Symptom" (📋) — opens a checklist: Headache, Dizziness, Hunger Pangs, Fatigue, Nausea, Irritability, None
+"End Fast" button — styled in red/danger color, with a confirmation dialog:
+"End your fast? You've been fasting for [X hours Y minutes]."
+Options: "Keep Going 💪" (dismiss) or "End Fast" (confirm)
+On confirm: save the completed fast with all logged data (duration, water intake, moods, symptoms, phases reached), show a completion summary modal
+Fasting Completion Summary Modal:
+
+🎉 Celebratory header with confetti animation
+"Fast Complete!" title
+Stats: Total duration, phases reached, highest autophagy level, water consumed, average mood
+A motivational message based on performance
+"Save & Close" button
+Option to add notes about the fast
+3. PLANS SCREEN — Fasting Mode Selection
+Title: "Fasting Plans"
+Subtitle: "Choose a fasting protocol that matches your goals and experience"
+
+Display 4 main plan cards, each as a large tappable card with:
+
+Plan name, duration, icon, difficulty badge, and a brief description
+A "Select Plan" button and a "Learn More" link that opens a detail modal
+Plan 1: Mild Autophagy — "The Gateway"
+
+Duration: 12-16 hours fasting / 8-12 hours eating
+Difficulty: Beginner 🟢
+Icon: 🌱
+Schedules: 16:8 (default), 14:10, 12:12
+Description: "Perfect for beginners. Skip late-night snacking or breakfast to gently activate your body's cellular cleanup. This is sustainable, daily-friendly fasting."
+Benefits listed: Improved insulin sensitivity, mild fat burning, introduction to autophagy, easy to maintain long-term
+Recommended meal timing example: "Last meal at 8 PM → Break fast at 12 PM next day"
+Tips: "Start with 12 hours and add 30 minutes each week until you reach 16."
+Safety: "Safe for most healthy adults. Stay hydrated."
+Plan 2: Moderate Autophagy — "The Deep Clean"
+
+Duration: 18-24 hours
+Difficulty: Intermediate 🟡
+Icon: 🧬
+Schedules: 20:4, OMAD (One Meal A Day, 23:1), 18:6
+Description: "For experienced intermittent fasters ready to level up. This zone significantly boosts autophagy and growth hormone for deep cellular repair."
+Benefits: Significant autophagy activation, growth hormone spike (up to 5x), stronger fat burning and ketosis, reduced inflammation markers
+Recommended frequency: 1-3 times per week, not daily for beginners
+Tips: "Electrolytes are essential. Add a pinch of salt to water. Light activity like walking helps."
+Safety: "Monitor how you feel. Break fast immediately if you experience severe dizziness or heart palpitations."
+Plan 3: Stronger Autophagy — "The Reset"
+
+Duration: 24-48 hours
+Difficulty: Advanced 🟠
+Icon: ✨
+Description: "A powerful metabolic reset. Autophagy activity can increase by 300%. Your body enters deep repair mode, clearing damaged cells and reducing systemic inflammation."
+Benefits: Peak autophagy, deep immune system reset, significant reduction in inflammatory markers, enhanced mitochondrial function
+Recommended frequency: Once every 1-2 weeks maximum
+Tips: "Prepare with a low-carb meal the day before. Supplement with electrolytes (sodium, potassium, magnesium). Rest is important — avoid intense exercise."
+Safety: "Not recommended for beginners. Consult a doctor if you have any medical conditions. Break the fast gently with bone broth or light soup."
+A prominent safety warning card with amber border
+Plan 4: Professional Only — "The Profound Reset"
+
+Duration: 48+ hours (48-72 hours)
+Difficulty: Expert/Medical 🔴
+Icon: 🔬
+Description: "Extended fasting for experienced practitioners under medical guidance. Research suggests deep stem cell regeneration and profound cellular renewal may occur."
+Benefits: Potential stem cell regeneration, deepest autophagy, immune system rebuild
+MANDATORY WARNING (displayed prominently in a red-bordered card): "⚠️ MEDICAL SUPERVISION REQUIRED. This level of fasting carries serious risks including electrolyte imbalance, refeeding syndrome, muscle loss, and cardiac stress. Do NOT attempt without consulting your physician. This app does not replace medical advice."
+User must toggle an acknowledgment: "I understand this requires medical supervision and I accept all risks" before selecting this plan
+Tips: "Monitor blood pressure and heart rate. Supplement electrolytes carefully. Have a refeeding plan ready. Consider the Fasting Mimicking Diet as a safer alternative."
+Custom Plan Builder:
+
+Below the 4 plans, include a "Create Custom Plan" card
+User can set: fasting hours (slider from 12 to 72), eating window hours, name their plan, set recurrence (daily, specific days of week, weekly, biweekly)
+Validate: show appropriate safety warnings based on the selected duration
+Schedule Section:
+
+Below plan selection, show a weekly calendar view
+User can assign fasting days by tapping on days
+Show visual indicators for scheduled fasts vs completed fasts vs missed fasts
+Option to set a recurring weekly schedule
+4. INSIGHTS SCREEN — Statistics & History
+Top Section — Summary Cards (horizontal scroll):
+
+Total Fasts Completed (number)
+Total Hours Fasted (number)
+Current Streak (🔥 X days)
+Longest Streak (🏆 X days)
+Average Fast Duration (X hours)
+Longest Fast (X hours)
+Weekly Chart:
+
+Bar chart showing fasting hours per day for the current week
+Color-coded bars based on autophagy level reached (green for mild, purple for moderate, blue for strong, red for professional)
+Toggle between: This Week / This Month / All Time
+Monthly Calendar Heatmap:
+
+A calendar grid for the current month
+Each day colored by fasting intensity (no fast = dark/empty, mild = light green, moderate = purple, strong = blue)
+Tapping a day shows that day's fast details in a bottom sheet
+Fasting History List:
+
+Scrollable list of all past fasts, newest first
+Each entry shows: date, duration, plan used, autophagy level reached, mood average, and a quick expand to see details (water intake, symptoms, notes)
+Swipe to delete with confirmation
+Trends Section:
+
+Line chart showing average weekly fasting hours over the past 8 weeks
+A "Personal Bests" card showing longest fast, best streak, and most fasts in a week
+5. LEARN SCREEN — Education Hub
+Title: "Learn About Fasting & Autophagy"
+
+Organized into card-based categories, each opening a detail screen with rich content:
+
+Category 1: "Understanding Autophagy"
+
+What is Autophagy? (Explanation with the Nobel Prize backstory of Yoshinori Ohsumi)
+How Fasting Triggers Autophagy (AMPK, mTOR, insulin pathways — explained simply)
+The Science Behind Cellular Cleanup
+Autophagy and Aging: What Research Shows
+Category 2: "Fasting Methods Explained"
+
+Intermittent Fasting (16:8, 14:10, 12:12)
+OMAD (One Meal A Day)
+Extended Fasting (24-48 hours)
+Fasting Mimicking Diet (Valter Longo's protocol)
+Dry Fasting — Why This App Does NOT Recommend It (safety note)
+Category 3: "Safety & Guidelines"
+
+Who Should NOT Fast (children, pregnant women, elderly, eating disorder history, diabetics without supervision, those on certain medications)
+Electrolytes: Why They Matter and How to Supplement
+How to Break a Fast Safely (refeeding protocols by fast length)
+Warning Signs: When to Stop Immediately
+The Importance of Medical Supervision for Extended Fasts
+Category 4: "Autophagy Enhancers"
+
+Exercise and Autophagy (how moderate exercise boosts it)
+Sleep and Autophagy (why good sleep matters)
+Foods That May Boost Autophagy When Not Fasting (green tea, turmeric, spermidine-rich foods)
+Coffee and Fasting: Does It Break Your Fast?
+Category 5: "Tips for Success"
+
+How to Handle Hunger During Fasting
+Staying Hydrated: A Complete Guide
+Building a Sustainable Fasting Routine
+Combining Fasting with Exercise Safely
+Mental Health and Fasting: Maintaining a Healthy Relationship
+Each article should be a scrollable screen with a header image placeholder, title, reading time estimate, and well-formatted body text (paragraphs, subheadings). Include a "Was this helpful?" thumbs up/down at the bottom.
+
+Important Disclaimer Banner at the top of the Learn screen: "📚 Educational content based on published research. This is not medical advice. Always consult a healthcare professional before starting any fasting regimen."
+
+6. PROFILE SCREEN
+User Info Card:
+
+Avatar placeholder (circular, with initials if no image)
+Name (editable)
+Member since date
+Experience level badge
+Goals Section:
+
+Primary goal (from onboarding, editable)
+Weekly fasting target (e.g., "Fast 4 days per week" — adjustable slider)
+Daily water target (glasses, adjustable)
+Preferences:
+
+Default fasting plan selection
+Notification settings (all the toggles from onboarding)
+Hydration reminder interval (every 1h, 2h, 3h)
+Theme preference (Dark mode is default; optionally add a Light mode toggle)
+Units: 12h/24h time format
+Data & Privacy:
+
+Export My Data (generate a JSON or CSV of all fasting history)
+Clear All Data (with double confirmation: "This will permanently delete all your fasting history and settings. This cannot be undone.")
+Privacy Policy link (placeholder)
+Terms of Service link (placeholder)
+About:
+
+App version
+"About Autophagy App" — brief mission statement
+Credits and acknowledgments
+"Rate This App" placeholder link
+"Contact Support" placeholder link
+Health Disclaimer (permanent, non-dismissible):
+
+"This app is for informational and tracking purposes only. It does not provide medical advice, diagnosis, or treatment. Consult your doctor before fasting, especially if you have any medical conditions."
+NOTIFICATION SYSTEM
+Implement local notifications using expo-notifications:
+
+Fasting Milestones: Notify when the user enters each new phase during an active fast. Example: "🧬 You've entered the Autophagy Zone! 16 hours of fasting complete. Your cells are cleaning up!"
+Hydration Reminders: During active fasts, send reminders every 2 hours (configurable): "💧 Time to drink water! Stay hydrated during your fast."
+Fasting Reminder: Daily reminder at user-selected time: "Ready to start your fast today? You're on a 🔥 5-day streak!"
+Completion Alert: When the target fasting duration is reached: "🎉 Goal reached! You've completed your [X]-hour fast! You can continue or end your fast."
+Safety Check-In: For fasts over 24 hours, send a check-in every 6 hours: "How are you feeling? Remember to monitor your body and break your fast if you feel unwell."
+DATA MODELS (Zustand Store with AsyncStorage persistence)
+UserProfile {
+  id: string
+  name: string
+  goal: string
+  experienceLevel: string
+  weeklyTarget: number
+  dailyWaterTarget: number
+  notificationPreferences: {
+    milestones: boolean
+    hydration: boolean
+    dailyReminder: boolean
+    weeklySummary: boolean
+    reminderTime: string // HH:MM
+    hydrationInterval: number // hours
+  }
+  createdAt: string // ISO date
+  onboardingCompleted: boolean
+}
+
+FastingPlan {
+  id: string
+  name: string
+  fastingHours: number
+  eatingHours: number
+  level: 'mild' | 'moderate' | 'strong' | 'professional'
+  isCustom: boolean
+  scheduledDays: number[] // 0-6, Sunday-Saturday
+}
+
+ActiveFast {
+  id: string
+  planId: string
+  startTime: string // ISO timestamp
+  targetDuration: number // hours
+  waterIntake: number // glasses
+  moods: Array<{ timestamp: string, mood: string }>
+  symptoms: Array<{ timestamp: string, symptoms: string[] }>
+  notes: string
+}
+
+CompletedFast {
+  id: string
+  planId: string
+  planName: string
+  startTime: string
+  endTime: string
+  targetDuration: number
+  actualDuration: number // minutes
+  waterIntake: number
+  moods: Array<{ timestamp: string, mood: string }>
+  symptoms: Array<{ timestamp: string, symptoms: string[] }>
+  phasesReached: string[]
+  highestAutophagyLevel: string
+  notes: string
+}
+CRITICAL REQUIREMENTS
+Timer Accuracy: The fasting timer must work correctly even when the app is in the background or closed. Store the start timestamp and calculate elapsed time from it on every render and app foreground event. Use AppState listener to recalculate on app resume.
+Safety First: Every screen that mentions extended fasting (24+ hours) must include a visible medical disclaimer. The Professional Only plan requires explicit acknowledgment. Never encourage unsafe fasting practices.
+Offline-First: All data must be stored locally using AsyncStorage. The app must work fully offline with zero network dependency.
+Performance: Use React.memo, useCallback, and useMemo where appropriate. Lazy-load the Learn screen content. Keep re-renders minimal on the timer screen.
+Responsive Design: Must look good on phones from iPhone SE (375px width) to iPhone 15 Pro Max (430px width) and equivalent Android sizes. Use percentage-based widths and flexbox layouts. Safe area insets must be handled.
+Animations: The circular timer ring must animate smoothly. Phase transitions should have a subtle glow or pulse animation. Use reanimated for 60fps animations. Haptic feedback on button presses (start fast, end fast, log water).
+Accessibility: All interactive elements must have accessibility labels. Text must be readable (minimum 14px, proper contrast ratios against dark backgrounds). Support dynamic font scaling.
+Error Handling: Gracefully handle edge cases — starting a fast while one is active (prompt to end current first), data corruption (validate on load, reset if corrupted with user consent), notification permission denied (show in-app fallback).
+No Backend Required: This is a fully client-side application. No API calls, no authentication, no server. Everything runs and persists locally.
+Medical Disclaimer: On first launch (before onboarding) and in the app footer/profile, always display: "This app is for informational and tracking purposes only. It is not a substitute for professional medical advice. Consult your healthcare provider before beginning any fasting program."
+Build all of this as a complete, polished, ready-to-deploy Expo React Native application. Every screen should be fully functional with real state management, persistence, and navigation. Use clean component architecture with a /components, /screens, /store, /constants, /utils, and /types folder structure. Make it beautiful, intuitive, and safe.
